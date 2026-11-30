@@ -3,6 +3,11 @@
 Todas as versões do **GUTTYTECH — Rocket League Optimizer**.
 Formato baseado em *Keep a Changelog*; datas em UTC.
 
+## [v25.0.33] — 2026-11-30
+### Corrigido
+- O mapa voltava ao normal porque a qualidade de vídeo fica dentro do save, e o jogo reaplicava isso por cima do INI. O app volta a gravar só o menu de vídeo do save. A garagem, a tinta e o carro não entram nessa gravação.
+- O watcher não reescreve mais o INI com a partida aberta. A textura entra no próximo arranque do jogo.
+
 ## [v25.0.32] — 2026-11-23
 ### Corrigido
 - O COMPLETO gravava o INI em `Documents` local enquanto o Windows e o Rocket League usam `OneDrive\Documentos`. O jogo lia o outro arquivo e a textura não mudava. Agora o app grava na pasta Documentos que o Windows está usando.

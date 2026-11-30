@@ -7,13 +7,15 @@ namespace GuttyRL;
 /// Nao apaga save nem RLSettingsData.</summary>
 internal static class VideoSettingsSync
 {
-    /// <summary>Reclampa só o INI. Desde a v25.0.31 o .save não é lido nem gravado.</summary>
+    /// <summary>Reclampa o INI e o menu de vídeo do .save. Garagem não entra.</summary>
     public static bool HealIfNeeded(string iniPath, string mode)
     {
         try
         {
             if (GetRl().Length > 0) return false;
-            return ReclampIni(iniPath, mode);
+            bool ini = ReclampIni(iniPath, mode);
+            bool save = SyncVideoSave(iniPath, mode, interactive: false);
+            return ini && save;
         }
         catch (Exception ex)
         {
@@ -280,13 +282,10 @@ internal static class VideoSettingsSync
                 idleTicks = 0;
                 session++;
                 AppMeta.Log($"WATCH: RL detectado (sessao {session}) — aguardando fechar...");
-                // O jogo reescreve textura/particula/shader cerca de 1 min depois de abrir.
-                // Sem arquivo travado (attrib +r ja impediu o boot). No maximo 2 repos
-                // por sessao, depois que a reescrita do jogo estabiliza.
+                // Não reescreve o INI com a partida aberta. A textura já carregou,
+                // e regravar no meio do boot trava a tela de "pressione qualquer botão".
                 int watchTicks = 0;
                 int driftSeen = 0;
-                int driftStreak = 0;
-                int reclampAttempts = 0;
                 while (GetRl().Length > 0)
                 {
                     if (!StillCurrentWatcher()) return 0;
@@ -294,21 +293,8 @@ internal static class VideoSettingsSync
                     if (watchTicks % 5 == 0)
                     {
                         int n = SampleSessionDrift(iniPath, mode);
-                        if (n >= 3)
-                        {
-                            driftStreak++;
-                            if (driftSeen < 3)
-                                AppMeta.Log($"WATCH: {n} chaves fora do {mode} durante a sessao.");
-                            if (driftStreak >= 2 && reclampAttempts < 2)
-                            {
-                                reclampAttempts++;
-                                AppMeta.Log($"WATCH: repondo o INI com o jogo aberto ({n} chaves).");
-                                ReclampIni(iniPath, mode);
-                                driftStreak = 0;
-                            }
-                        }
-                        else
-                            driftStreak = 0;
+                        if (n >= 3 && driftSeen < 3)
+                            AppMeta.Log($"WATCH: {n} chaves fora do {mode} durante a sessao.");
                         driftSeen = Math.Max(driftSeen, n);
                     }
                     Thread.Sleep(2000);
@@ -320,7 +306,7 @@ internal static class VideoSettingsSync
                 if (driftSeen >= 3)
                     AppMeta.Log($"WATCH: sessao {session} saiu com {driftSeen} chaves fora — repondo {mode}.");
                 else
-                    AppMeta.Log($"WATCH: sessao {session} fechou — repondo só o INI.");
+                    AppMeta.Log($"WATCH: sessao {session} fechou — repondo INI e menu de video.");
 
                 if (RlBuildStamp.TryDetectUpdate(out string buildOnClose))
                     AppMeta.Log($"WATCH: build mudou durante a sessao ({buildOnClose}).");
@@ -559,16 +545,50 @@ internal static class VideoSettingsSync
 
     public static bool SyncVideoSave(string iniPath, string mode, bool interactive, Action<int, int, string>? progress = null)
     {
-        AppMeta.Log("Sync de .save desligado (v25.0.31). Grafico e FPS ficam so no INI.");
-        progress?.Invoke(1, 1, "INI");
-        return true;
+        if (GetRl().Length > 0)
+        {
+            AppMeta.Log("Sync de menu: RL aberto, fica para quando fechar.");
+            return false;
+        }
+
+        string[] saveDirs = SaveDirs(iniPath);
+        bool anyDir = false;
+        bool anyOk = false;
+        foreach (string saveDir in saveDirs)
+        {
+            if (!Directory.Exists(saveDir)) continue;
+            anyDir = true;
+            string tag = saveDir.Contains("SaveDataEpic", StringComparison.OrdinalIgnoreCase) ? "Epic" : "Steam";
+            progress?.Invoke(0, 1, tag);
+            if (SaveVideoPatcher.PatchSaveDirectory(saveDir, mode, (cur, tot, detail) =>
+                {
+                    progress?.Invoke(cur, tot, string.IsNullOrWhiteSpace(detail) ? tag : $"{tag} · {detail}");
+                }))
+            {
+                anyOk = true;
+            }
+            else
+                AppMeta.Log("Menu de video nao entrou em: " + saveDir);
+        }
+
+        if (!anyDir)
+        {
+            AppMeta.Log("Nenhum save na pasta; menu fica no INI.");
+            return true;
+        }
+
+        return anyOk;
     }
 
-    /// <summary>REMOVER não regrava o .save. O INI stock é o que volta.</summary>
+    /// <summary>REMOVER devolve o menu de vídeo do save. A garagem não entra.</summary>
     public static bool RevertVideoSave(string iniPath)
     {
-        AppMeta.Log("REMOVER nao regrava .save (v25.0.31).");
-        return true;
+        if (GetRl().Length > 0)
+        {
+            AppMeta.Log("Revert menu .save: RL aberto, abortado.");
+            return false;
+        }
+        return SyncVideoSave(iniPath, "STOCK", interactive: false);
     }
 
     private static string[] SaveDirs(string iniPath)

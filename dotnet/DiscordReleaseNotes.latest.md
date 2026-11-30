@@ -1,9 +1,9 @@
-GUTTYTECH RL Optimizer v25.0.32
+GUTTYTECH RL Optimizer v25.0.33
 
-O modo COMPLETO não mudava a textura em PC com Documentos no OneDrive. O app gravava um INI que o jogo não lia.
+O mapa voltava ao normal porque o jogo guardava a qualidade de vídeo dentro do save e passava por cima do INI.
 
-- Agora o app usa a mesma pasta Documentos do Windows.
-- Feche o Rocket League, abra este exe e clique em DEIXAR COMPLETO de novo.
+- O app grava de novo só esse menu de vídeo. A garagem e o carro não são regravados.
+- Feche o Rocket League, abra este exe e clique em DEIXAR COMPLETO.
 - Abra o jogo em seguida. O mapa tem que ficar no mínimo.
 
 Roda como administrador. Só trocar o arquivo.
