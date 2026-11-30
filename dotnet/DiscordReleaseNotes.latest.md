@@ -1,9 +1,9 @@
-GUTTYTECH RL Optimizer v25.0.33
+GUTTYTECH RL Optimizer v25.0.34
 
-O mapa voltava ao normal porque o jogo guardava a qualidade de vídeo dentro do save e passava por cima do INI.
+O contador marcava 200 e a sensação ficava em 10. O jogo desligava o FPS solto sem um limite, e o frame saía em rajada.
 
-- O app grava de novo só esse menu de vídeo. A garagem e o carro não são regravados.
-- Feche o Rocket League, abra este exe e clique em DEIXAR COMPLETO.
-- Abra o jogo em seguida. O mapa tem que ficar no mínimo.
+- O app religa o FPS solto depois que a partida já entrou.
+- Um teto escolhido no menu (144, 240, 360) continua valendo.
+- Feche o Rocket League, abra este exe e clique de novo no modo que você usa.
 
 Roda como administrador. Só trocar o arquivo.

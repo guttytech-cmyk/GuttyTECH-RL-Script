@@ -282,14 +282,20 @@ internal static class VideoSettingsSync
                 idleTicks = 0;
                 session++;
                 AppMeta.Log($"WATCH: RL detectado (sessao {session}) — aguardando fechar...");
-                // Não reescreve o INI com a partida aberta. A textura já carregou,
-                // e regravar no meio do boot trava a tela de "pressione qualquer botão".
+                // Não reescreve o INI no boot. Depois de 90s, se o jogo desligou o
+                // FPS solto e não há limite (CustomFPS=0), o ritmo cai para rajada.
                 int watchTicks = 0;
                 int driftSeen = 0;
+                bool uncappedRestored = false;
                 while (GetRl().Length > 0)
                 {
                     if (!StillCurrentWatcher()) return 0;
                     watchTicks++;
+                    if (!uncappedRestored && watchTicks >= 45)
+                    {
+                        uncappedRestored = true;
+                        RestoreBrokenUncapped(iniPath);
+                    }
                     if (watchTicks % 5 == 0)
                     {
                         int n = SampleSessionDrift(iniPath, mode);
@@ -427,6 +433,36 @@ internal static class VideoSettingsSync
             return pid == Environment.ProcessId;
         }
         catch { return false; }
+    }
+
+    /// <summary>
+    /// Uncapped=False com CustomFPS=0 não é um teto do jogador. O jogo desliga
+    /// o solto e o frame sai em rajada: o contador fica em 200 e a sensação em 10.
+    /// </summary>
+    private static void RestoreBrokenUncapped(string iniPath)
+    {
+        try
+        {
+            if (!File.Exists(iniPath)) return;
+            string text = File.ReadAllText(iniPath);
+            if (FpsChoice.TryRead(text, out _))
+                return;
+            if (text.IndexOf("UncappedFramerate=False", StringComparison.OrdinalIgnoreCase) < 0)
+                return;
+            string next = System.Text.RegularExpressions.Regex.Replace(
+                text,
+                "(?im)^(UncappedFramerate\\s*=\\s*)False\\s*$",
+                "${1}True");
+            if (string.Equals(next, text, StringComparison.Ordinal))
+                return;
+            try { File.SetAttributes(iniPath, FileAttributes.Normal); } catch { }
+            File.WriteAllText(iniPath, next);
+            AppMeta.Log("WATCH: FPS solto estava desligado sem limite. Religado para o frame não sair em rajada.");
+        }
+        catch (Exception ex)
+        {
+            AppMeta.Log("WATCH: falha ao religar FPS solto: " + ex.Message);
+        }
     }
 
     /// <summary>Reaplica CompletoForce/CriadorForce no INI sem REMOVER (pos-boot).

@@ -3,6 +3,11 @@
 Todas as versões do **GUTTYTECH — Rocket League Optimizer**.
 Formato baseado em *Keep a Changelog*; datas em UTC.
 
+## [v25.0.34] — 2026-11-30
+### Corrigido
+- No CRIADOR o contador ficava em 200 e a sensação em 10. O jogo desligava o FPS solto sem gravar um limite, e o frame saía em rajada. O app religa o solto depois que a partida já entrou.
+- O INI do CRIADOR tem 107 KB de propósito. O app tratava isso como arquivo inchado e reescrevia tudo ao fechar o jogo.
+
 ## [v25.0.33] — 2026-11-30
 ### Corrigido
 - O mapa voltava ao normal porque a qualidade de vídeo fica dentro do save, e o jogo reaplicava isso por cima do INI. O app volta a gravar só o menu de vídeo do save. A garagem, a tinta e o carro não entram nessa gravação.

@@ -5,8 +5,11 @@ namespace GuttyRL;
 /// <summary>Limpeza de INI UE3: dedupe por secao e detecao de inchaco.</summary>
 internal static class IniHygiene
 {
-    /// <summary>Acima disto o reclamp prefere reescrever do template (stock RL ~100KB+).</summary>
-    public const int SoftBloatBytes = 64_000;
+    /// <summary>
+    /// O template do CRIADOR já passa de 100 KB, com zero chave duplicada.
+    /// 64 KB fazia o fecho reescrever o arquivo inteiro e apagar o limite de FPS.
+    /// </summary>
+    public const int SoftBloatBytes = 180_000;
 
     private static readonly string[] DisplayKeys =
     {
