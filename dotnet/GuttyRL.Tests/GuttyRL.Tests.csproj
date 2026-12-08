@@ -35,6 +35,7 @@
     <Compile Include="..\CompletoForce.cs" Link="CompletoForce.cs" />
     <Compile Include="..\CriadorForce.cs" Link="CriadorForce.cs" />
     <Compile Include="..\Templates.cs" Link="Templates.cs" />
+    <Compile Include="..\BackupScanRoots.cs" Link="BackupScanRoots.cs" />
   </ItemGroup>
 
 </Project>

@@ -125,11 +125,6 @@ internal static class SaveRecovery
         try { VideoSettingsSync.StopExistingWatchers(); parts.Add("watcher parado"); }
         catch (Exception ex) { AppMeta.Log("Stop watcher no reset: " + ex.Message); }
 
-        string deprecated = Path.Combine(AppMeta.BackupDir, "Deprecated_Pre25_0_31");
-        RetireDirectory(PresetsRoot, deprecated, "Presets");
-        RetireDirectory(BackupRoot, deprecated, "SaveDataEpic");
-        parts.Add("backups antigos aposentados");
-
         string quarantine = Path.Combine(
             AppMeta.BackupDir,
             "Quarantine_CleanReset_" + DateTime.Now.ToString("yyyyMMdd_HHmmss"));
@@ -179,6 +174,11 @@ internal static class SaveRecovery
             summary = string.Join("; ", parts) + $"; {stuck} save(s) preso(s) — feche o jogo e tente de novo";
             return false;
         }
+
+        string deprecated = Path.Combine(AppMeta.BackupDir, BackupScanRoots.DeprecatedPre2531);
+        RetireDirectory(PresetsRoot, deprecated, "Presets");
+        RetireDirectory(BackupRoot, deprecated, "SaveDataEpic");
+        parts.Add("backups antigos aposentados");
         parts.Add("DBE_Production vazia");
 
         if (reapplyMode)
@@ -446,7 +446,7 @@ internal static class SaveRecovery
         {
             Directory.CreateDirectory(BestRoot);
             var byAccount = new Dictionary<string, List<FileInfo>>(StringComparer.OrdinalIgnoreCase);
-            foreach (string root in new[] { BackupRoot, PresetsRoot, Path.Combine(AppMeta.BackupDir, "Quarantine") })
+            foreach (string root in BackupScanRoots.Enumerate(AppMeta.BackupDir))
             {
                 if (!Directory.Exists(root)) continue;
                 foreach (string path in Directory.EnumerateFiles(root, "*.save", SearchOption.AllDirectories))
@@ -536,12 +536,8 @@ internal static class SaveRecovery
 
     private static IEnumerable<string> EnumerateBackupRoots()
     {
-        yield return BestRoot;
-        yield return BackupRoot;
-        yield return PresetsRoot;
-        string q = Path.Combine(AppMeta.BackupDir, "Quarantine");
-        if (Directory.Exists(q))
-            yield return q;
+        foreach (string root in BackupScanRoots.Enumerate(AppMeta.BackupDir))
+            yield return root;
     }
 
     private static bool RestoreInto(string? saveDir, bool preferNewest, bool preferGarage, List<string>? parts = null, bool createIfMissing = true)
