@@ -1,8 +1,8 @@
-GUTTYTECH RL Optimizer v25.0.35
+GUTTYTECH RL Optimizer v25.0.36
 
-Terceiro modo: DARK TEXTURE.
+O DARK TEXTURE agora é pixelado e escuro.
 
-O mesmo corte de FPS do COMPLETO, com o campo escuro. Luz, HDR e material de qualidade ficam desligados. O lightmap vai para 128. O mundo e o campo ficam em 512, sem virar mosaico. O carro continua legível. A tinta fica mais morta, de propósito.
+Mapa, campo e luz ficam em 2×2, no mesmo bloco do COMPLETO. Luz, HDR e material de qualidade ficam desligados. O carro continua legível. A tinta fica mais morta.
 
 Feche o Rocket League, abra este exe e clique em ATIVAR DARK TEXTURE.
 

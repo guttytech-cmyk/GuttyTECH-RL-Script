@@ -3,6 +3,10 @@
 Todas as versões do **GUTTYTECH — Rocket League Optimizer**.
 Formato baseado em *Keep a Changelog*; datas em UTC.
 
+## [v25.0.36] — 2026-12-16
+### Alterado
+- O DARK TEXTURE fica pixelado como o COMPLETO. Mapa, campo e luz vão para 2×2. Luz, HDR e material de qualidade continuam desligados, então o campo fica escuro. O carro segue legível.
+
 ## [v25.0.35] — 2026-12-16
 ### Adicionado
 - Terceiro modo, DARK TEXTURE. O corte de FPS do COMPLETO, com o mapa escuro: luz, HDR e material de qualidade desligados, lightmap em 128, mundo e campo em 512. O carro fica em 1024. A tinta fica mais morta. Resolução e teto de FPS do jogador continuam.

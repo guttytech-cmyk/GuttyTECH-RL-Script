@@ -49,9 +49,9 @@ internal static class UiCopy
         Add("state.dark", "Dark Texture ativo", "Dark Texture on");
         Add("op.dark", "APLICANDO DARK TEXTURE", "APPLYING DARK TEXTURE");
         Add("btn.dark", "ATIVAR DARK TEXTURE", "ENABLE DARK TEXTURE");
-        Add("opt.darkSub", "O corte do COMPLETO, com o campo escuro que a galera usa.", "The COMPLETO cut, with the dark field people actually use.");
+        Add("opt.darkSub", "Pixelado como o COMPLETO, e escuro como a dark texture.", "Pixelated like COMPLETO, and dark like the dark texture.");
         Add("opt.d1", "▸ Luz, HDR e material de qualidade desligados", "▸ Lights, HDR, and high-quality materials off");
-        Add("opt.d2", "▸ Lightmap em 128. Mundo e campo em 512, sem mosaico", "▸ Lightmap at 128. World and pitch at 512, no mosaic");
+        Add("opt.d2", "▸ Mapa, campo e luz em 2×2, ponto. Visual de bloco", "▸ Map, pitch, and light at 2×2, point. Block look");
         Add("opt.d3", "▸ Carro em 1024 e malha inteira. A tinta fica mais morta", "▸ Car at 1024 with the full mesh. Paint looks flatter");
         Add("opt.d4", "▸ FPS ilimitado por padrão. Limite do jogo (ex.: 360) fica. VSync off", "▸ Uncapped FPS by default. An in-game cap (e.g. 360) stays. VSync off");
         Add("res.okDarkTitle", "DARK TEXTURE APLICADO", "DARK TEXTURE APPLIED");

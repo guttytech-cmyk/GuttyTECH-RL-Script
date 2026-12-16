@@ -104,8 +104,8 @@ internal static class ModeDetect
         if (!Eq(main, "SHSecondaryLighting", "False")) return false;
         if (!Eq(main, "DynamicShadows", "False")) return false;
         return main.TryGetValue("TEXTUREGROUP_Lightmap", out string? light)
-               && light.Contains("MaxLODSize=128,", StringComparison.OrdinalIgnoreCase)
-               && light.Contains("LODBias=2", StringComparison.OrdinalIgnoreCase);
+               && light.Contains("MaxLODSize=2,", StringComparison.OrdinalIgnoreCase)
+               && light.Contains("LODBias=100", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>Assinatura COMPLETO que sobrevive ao soft-rewrite do RL (TG pode afrouxar).</summary>

@@ -3,83 +3,26 @@ using System.Text;
 namespace GuttyRL;
 
 /// <summary>
-/// Dark Texture: o mesmo corte de FPS do COMPLETO, com o mapa escuro.
-/// A escuridão vem da luz apagada e do lightmap em 128, não de mosaico 2×2.
+/// Dark Texture: mosaico 2×2 do COMPLETO, com a luz apagada da dark texture.
 /// Resolução, OneFrameThreadLag e a malha do carro ficam no contrato seguro.
 /// </summary>
 internal static class DarkForce
 {
-    private const string ArenaGroup =
-        "(MinLODSize=1,MaxLODSize=512,LODBias=0,MinMagFilter=Linear,MipFilter=Point,MipGenSettings=TMGS_SimpleAverage)";
-
-    private const string LightGroup =
-        "(MinLODSize=1,MaxLODSize=128,LODBias=2,MinMagFilter=Linear,MipFilter=Point,MipGenSettings=TMGS_SimpleAverage)";
-
-    private const string ShadowGroup =
-        "(MinLODSize=1,MaxLODSize=128,LODBias=2,MinMagFilter=Linear,MipFilter=Point,NumStreamedMips=3,MipGenSettings=TMGS_SimpleAverage)";
-
-    private const string SoftGroup =
-        "(MinLODSize=1,MaxLODSize=256,LODBias=2,MinMagFilter=Linear,MipFilter=Point,MipGenSettings=TMGS_SimpleAverage)";
-
-    private const string ReflectionGroup =
-        "(MinLODSize=1,MaxLODSize=256,LODBias=2,MinMagFilter=Linear,MipFilter=Point,MipGenSettings=TMGS_Blur5)";
-
-    private const string BodyGroup =
-        "(MinLODSize=1,MaxLODSize=512,LODBias=2,MinMagFilter=Aniso,MipFilter=Point,MipGenSettings=TMGS_SimpleAverage)";
+    private const string PotatoGroup =
+        "(MinLODSize=1,MaxLODSize=2,LODBias=100,MinMagFilter=Point,MipFilter=Point,MipGenSettings=TMGS_SimpleAverage)";
 
     private const string CarTextureGroup =
-        "(MinLODSize=1,MaxLODSize=1024,LODBias=0,MinMagFilter=Aniso,MipFilter=Point,MipGenSettings=TMGS_SimpleAverage)";
-
-    private const string UiGroup =
-        "(MinLODSize=1,MaxLODSize=1024,LODBias=1,MinMagFilter=Aniso,MipFilter=Point,MipGenSettings=TMGS_SimpleAverage)";
-
-    private const string TargetGroup =
         "(MinLODSize=1,MaxLODSize=1024,LODBias=0,MinMagFilter=Aniso,MipFilter=Point,MipGenSettings=TMGS_SimpleAverage)";
 
     // Bias 0: bias 2 na tabela de cor desloca o laranja.
     private const string ColorLutGroup =
         "(MinLODSize=1,MaxLODSize=512,LODBias=0,MinMagFilter=Linear,MipFilter=Point,MipGenSettings=TMGS_SimpleAverage)";
 
-    private static readonly HashSet<string> ArenaGroups = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "TEXTUREGROUP_World",
-        "TEXTUREGROUP_WorldNormalMap",
-        "TEXTUREGROUP_WorldSpecular",
-        "TEXTUREGROUP_Pitch",
-    };
-
-    private static readonly HashSet<string> LightGroups = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "TEXTUREGROUP_Lightmap",
-        "TEXTUREGROUP_LightAndShadowMap",
-        "TEXTUREGROUP_ProcBuilding_LightMap",
-    };
-
-    private static readonly HashSet<string> SoftGroups = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "TEXTUREGROUP_Effects",
-        "TEXTUREGROUP_EffectsNotFiltered",
-        "TEXTUREGROUP_Skybox",
-        "TEXTUREGROUP_Terrain_Heightmap",
-        "TEXTUREGROUP_Terrain_Weightmap",
-    };
-
-    private static readonly HashSet<string> BodyGroups = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly HashSet<string> CarGroups = new(StringComparer.OrdinalIgnoreCase)
     {
         "TEXTUREGROUP_Character",
         "TEXTUREGROUP_CharacterNormalMap",
         "TEXTUREGROUP_CharacterSpecular",
-        "TEXTUREGROUP_Weapon",
-        "TEXTUREGROUP_WeaponNormalMap",
-        "TEXTUREGROUP_WeaponSpecular",
-        "TEXTUREGROUP_Cinematic",
-        "TEXTUREGROUP_MobileFlattened",
-        "TEXTUREGROUP_ProcBuilding_Face",
-        "TEXTUREGROUP_Bokeh",
-    };
-
-    private static readonly HashSet<string> CarGroups = new(StringComparer.OrdinalIgnoreCase)
-    {
         "TEXTUREGROUP_Vehicle",
         "TEXTUREGROUP_VehicleNormalMap",
         "TEXTUREGROUP_VehicleSpecular",
@@ -89,25 +32,7 @@ internal static class DarkForce
     {
         if (group.Equals("TEXTUREGROUP_ColorLookupTable", StringComparison.OrdinalIgnoreCase))
             return ColorLutGroup;
-        if (group.Equals("TEXTUREGROUP_Shadowmap", StringComparison.OrdinalIgnoreCase))
-            return ShadowGroup;
-        if (group.Equals("TEXTUREGROUP_ImageBasedReflection", StringComparison.OrdinalIgnoreCase))
-            return ReflectionGroup;
-        if (group.Equals("TEXTUREGROUP_UI", StringComparison.OrdinalIgnoreCase))
-            return UiGroup;
-        if (group.Equals("TEXTUREGROUP_RenderTarget", StringComparison.OrdinalIgnoreCase))
-            return TargetGroup;
-        if (ArenaGroups.Contains(group))
-            return ArenaGroup;
-        if (LightGroups.Contains(group))
-            return LightGroup;
-        if (SoftGroups.Contains(group))
-            return SoftGroup;
-        if (BodyGroups.Contains(group))
-            return BodyGroup;
-        if (CarGroups.Contains(group))
-            return CarTextureGroup;
-        return SoftGroup;
+        return CarGroups.Contains(group) ? CarTextureGroup : PotatoGroup;
     }
 
     private static readonly string[] TextureGroups =
@@ -406,11 +331,12 @@ internal static class DarkForce
         Expect("bAllowHighQualityMaterials", "False");
         Expect("SHSecondaryLighting", "False");
 
-        ExpectGroup("TEXTUREGROUP_World", "MaxLODSize=512,", "MinMagFilter=Linear");
-        ExpectGroup("TEXTUREGROUP_Pitch", "MaxLODSize=512,", "MinMagFilter=Linear");
-        ExpectGroup("TEXTUREGROUP_Lightmap", "MaxLODSize=128,", "LODBias=2");
-        ExpectGroup("TEXTUREGROUP_UI", "MaxLODSize=1024,", null);
+        ExpectGroup("TEXTUREGROUP_World", "MaxLODSize=2,", "LODBias=100");
+        ExpectGroup("TEXTUREGROUP_Pitch", "MaxLODSize=2,", "LODBias=100");
+        ExpectGroup("TEXTUREGROUP_UI", "MaxLODSize=2,", "LODBias=100");
+        ExpectGroup("TEXTUREGROUP_Lightmap", "MaxLODSize=2,", "LODBias=100");
         ExpectGroup("TEXTUREGROUP_Vehicle", "MaxLODSize=1024,", null);
+        ExpectGroup("TEXTUREGROUP_Character", "MaxLODSize=1024,", null);
         ExpectGroup("TEXTUREGROUP_ColorLookupTable", "MaxLODSize=512,", "LODBias=0");
 
         Expect("SkeletalMeshLODBias", "0");
@@ -423,8 +349,11 @@ internal static class DarkForce
             if (!main.TryGetValue(key, out string? val)
                 || !val.Contains(must, StringComparison.OrdinalIgnoreCase)
                 || (also is not null && !val.Contains(also, StringComparison.OrdinalIgnoreCase))
-                || val.Contains("MaxLODSize=2,", StringComparison.OrdinalIgnoreCase)
-                || val.Contains("LODBias=100", StringComparison.OrdinalIgnoreCase))
+                || (key.Contains("Vehicle", StringComparison.OrdinalIgnoreCase)
+                    || key.Contains("Character", StringComparison.OrdinalIgnoreCase)
+                    || key.Contains("ColorLookup", StringComparison.OrdinalIgnoreCase))
+                   && (val.Contains("MaxLODSize=2,", StringComparison.OrdinalIgnoreCase)
+                       || val.Contains("LODBias=100", StringComparison.OrdinalIgnoreCase)))
             {
                 drift.Add($"{key} fora do dark ({val ?? "ausente"})");
             }
