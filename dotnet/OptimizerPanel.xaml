@@ -376,6 +376,57 @@
                     </Button>
                 </UniformGrid>
 
+                <Button MinHeight="168"
+                        Margin="0,12,0,0"
+                        Padding="22,18"
+                        Focusable="False"
+                        Style="{DynamicResource CardButtonDarkStyle}"
+                        Command="{Binding DarkCommand}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="220" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <Border Style="{DynamicResource ModeTagChipStyle}"
+                                    HorizontalAlignment="Left"
+                                    Background="{DynamicResource WarningMutedBrush}"
+                                    BorderBrush="{DynamicResource WarningBrush}">
+                                <TextBlock FontSize="10"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource WarningBrush}"
+                                           Text="{ui:Tx tag.dark}" />
+                            </Border>
+                            <TextBlock Margin="0,10,0,0"
+                                       FontFamily="{DynamicResource TitleFontFamily}"
+                                       FontSize="28"
+                                       Foreground="{DynamicResource WarningBrush}"
+                                       Text="{ui:Tx mode.dark}" />
+                            <TextBlock Margin="0,2,16,0"
+                                       Style="{DynamicResource MutedTextStyle}"
+                                       Text="{ui:Tx opt.darkSub}"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Margin="0,10,0,0" Style="{DynamicResource ModeBulletTextStyle}" Text="{ui:Tx opt.d1}" />
+                            <TextBlock Style="{DynamicResource ModeBulletTextStyle}" Text="{ui:Tx opt.d2}" />
+                            <TextBlock Style="{DynamicResource ModeBulletTextStyle}" Text="{ui:Tx opt.d3}" />
+                            <TextBlock Style="{DynamicResource ModeBulletTextStyle}" Margin="0" Text="{ui:Tx opt.d4}" />
+                        </StackPanel>
+                        <Border Grid.Column="1"
+                                Padding="14,11"
+                                VerticalAlignment="Bottom"
+                                Background="{DynamicResource WarningMutedBrush}"
+                                BorderBrush="{DynamicResource WarningBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8">
+                            <TextBlock HorizontalAlignment="Center"
+                                       FontFamily="{DynamicResource TitleFontFamily}"
+                                       FontSize="16"
+                                       Foreground="{DynamicResource WarningBrush}"
+                                       Text="{ui:Tx btn.dark}" />
+                        </Border>
+                    </Grid>
+                </Button>
+
                 <!-- COMANDO DE INICIALIZAÇÃO (logo abaixo dos modos) -->
                 <StackPanel Margin="0,24,0,0">
                     <TextBlock Style="{DynamicResource EyebrowTextStyle}"

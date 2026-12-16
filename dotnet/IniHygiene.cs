@@ -176,13 +176,15 @@ internal static class IniHygiene
     public static string RebuildModeFromTemplate(string iniPath, string mode)
     {
         var disp = ReadDisplay(iniPath);
-        string template = mode.Equals("COMPLETO", StringComparison.OrdinalIgnoreCase)
-            ? Templates.Completo
-            : Templates.Criador;
+        string template = mode.Equals("CRIADOR", StringComparison.OrdinalIgnoreCase)
+            ? Templates.Criador
+            : Templates.Completo;
         string content = ApplyDisplay(template, disp);
-        content = mode.Equals("COMPLETO", StringComparison.OrdinalIgnoreCase)
-            ? CompletoForce.Apply(content)
-            : CriadorForce.Apply(content);
+        content = mode.Equals("DARK", StringComparison.OrdinalIgnoreCase)
+            ? DarkForce.Apply(content)
+            : mode.Equals("COMPLETO", StringComparison.OrdinalIgnoreCase)
+                ? CompletoForce.Apply(content)
+                : CriadorForce.Apply(content);
         return DeduplicateSectionKeys(content);
     }
 }

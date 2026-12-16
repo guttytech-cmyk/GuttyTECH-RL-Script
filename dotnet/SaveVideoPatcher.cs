@@ -35,6 +35,7 @@ internal static class SaveVideoPatcher
         {
             "CRIADOR" => "criador",
             "STOCK" => "stock",
+            "DARK" => "completo",
             _ => "completo",
         };
         string tag = saveDir.Contains("SaveDataEpic", StringComparison.OrdinalIgnoreCase) ? "Epic" : "Steam";

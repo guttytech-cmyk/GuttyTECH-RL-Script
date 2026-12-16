@@ -142,6 +142,7 @@ internal sealed class OptimizerService
             {
                 OptimizerAction.Completo => "COMPLETO",
                 OptimizerAction.Criador => "CRIADOR",
+                OptimizerAction.Dark => "DARK",
                 OptimizerAction.RepararPerfil => null, // resolve apos status
                 _ => null,
             };
@@ -154,7 +155,7 @@ internal sealed class OptimizerService
 
         if (exitCode == 0
             && action == OptimizerAction.RepararPerfil
-            && after.AppliedMode is "COMPLETO" or "CRIADOR")
+            && ModeDetect.IsActive(after.AppliedMode))
         {
             VideoSettingsSync.StartExitWatcher(after.AppliedMode);
             after = Program.GetStatusForGui();
@@ -162,7 +163,7 @@ internal sealed class OptimizerService
 
         // Re-lê apos watcher COMPLETO/CRIADOR para o card refletir ATIVA.
         if (exitCode == 0
-            && action is OptimizerAction.Completo or OptimizerAction.Criador)
+            && action is OptimizerAction.Completo or OptimizerAction.Criador or OptimizerAction.Dark)
         {
             after = Program.GetStatusForGui();
         }
@@ -220,7 +221,7 @@ internal sealed class OptimizerService
         // Recuperar Boot / Corrigir Tudo fecham o RL automaticamente no ExecuteCore.
         // Reparar perfil exige modo ativo — sem modo, o caminho certo e o boot nuclear.
         if (action == OptimizerAction.RepararPerfil
-            && status.AppliedMode is not ("COMPLETO" or "CRIADOR"))
+            && !ModeDetect.IsActive(status.AppliedMode))
         {
             return NoOp("res.noModeTitle", "res.noModeBody");
         }
@@ -240,6 +241,9 @@ internal sealed class OptimizerService
             OptimizerAction.Criador => Success(
                 "res.okCriadorTitle",
                 before.AppliedMode == "CRIADOR" ? "res.okCriadorAgain" : "res.okCriadorFresh"),
+            OptimizerAction.Dark => Success(
+                "res.okDarkTitle",
+                before.AppliedMode == "DARK" ? "res.okDarkAgain" : "res.okDarkFresh"),
             OptimizerAction.Remover => Success("res.okRemoveTitle", "res.okRemoveBody"),
             OptimizerAction.CorrigirPermissoes => Success(
                 "res.okPermTitle",
@@ -313,6 +317,7 @@ internal sealed class OptimizerService
         {
             OptimizerAction.Completo => "COMPLETO",
             OptimizerAction.Criador => "CRIADOR",
+            OptimizerAction.Dark => "DARK",
             OptimizerAction.Remover => "REMOVER",
             OptimizerAction.CorrigirPermissoes => "CORRIGIR",
             OptimizerAction.RepararPerfil => "CORRIGIR-PERFIL",
@@ -327,7 +332,7 @@ internal sealed class OptimizerService
     private static string GetPreparationMessage(OptimizerAction action) =>
         action switch
         {
-            OptimizerAction.Completo or OptimizerAction.Criador => "prog.prepMode",
+            OptimizerAction.Completo or OptimizerAction.Criador or OptimizerAction.Dark => "prog.prepMode",
             OptimizerAction.Remover => "prog.prepRemove",
             OptimizerAction.RestaurarPresets => "prog.prepPresets",
             OptimizerAction.CorrigirSave => "prog.prepSave",
@@ -339,6 +344,7 @@ internal sealed class OptimizerService
         {
             OptimizerAction.Completo => "Aplicando perfil de FPS máximo",
             OptimizerAction.Criador => "Aplicando perfil visual de criação",
+            OptimizerAction.Dark => "Aplicando Dark Texture",
             OptimizerAction.Remover => "Parando watcher e restaurando INI stock",
             OptimizerAction.CorrigirPermissoes => "Reparando acesso à pasta do jogo",
             OptimizerAction.RepararPerfil => "Sincronizando INI, menu e cache",

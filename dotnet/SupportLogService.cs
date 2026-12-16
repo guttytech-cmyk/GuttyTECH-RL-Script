@@ -216,6 +216,19 @@ internal static class SupportLogService
                             sb.AppendLine("  - " + d);
                     }
                 }
+                else if (mode == "DARK" || text.Contains("GuttyTechMode=DARK", StringComparison.OrdinalIgnoreCase))
+                {
+                    var drift = DarkForce.DescribeDrift(text);
+                    sb.AppendLine("DarkForce.HasDrift: " + (drift.Count > 0));
+                    if (drift.Count == 0)
+                        sb.AppendLine("Contrato DARK: OK (sem drift)");
+                    else
+                    {
+                        sb.AppendLine("Drift DARK:");
+                        foreach (string d in drift.Take(20))
+                            sb.AppendLine("  - " + d);
+                    }
+                }
                 else if (mode == "CRIADOR" || text.Contains("GuttyTechMode=CRIADOR", StringComparison.OrdinalIgnoreCase))
                 {
                     var drift = CriadorForce.DescribeDrift(text);

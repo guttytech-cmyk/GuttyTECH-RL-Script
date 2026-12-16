@@ -135,7 +135,7 @@ internal static class ErrorRepair
                 string[] lockLines = File.ReadAllLines(lockPath);
                 string pidLine = lockLines.FirstOrDefault() ?? "";
                 string watchMode = lockLines.Length > 1 ? lockLines[1].Trim() : "";
-                bool healthy = modeNow is "COMPLETO" or "CRIADOR"
+                bool healthy = ModeDetect.IsActive(modeNow)
                                && (string.IsNullOrEmpty(watchMode)
                                    || watchMode.Equals(modeNow, StringComparison.OrdinalIgnoreCase))
                                && VideoSettingsSync.IsHealthyWatcherRunning(modeNow);
@@ -153,7 +153,7 @@ internal static class ErrorRepair
                 issues = true;
             }
         }
-        else if (modeNow is "COMPLETO" or "CRIADOR")
+        else if (ModeDetect.IsActive(modeNow))
             lines.Add("Watcher: inativo (modo ativo sem protecao — reaplique o modo)");
         else
             lines.Add("Watcher: inativo");
@@ -499,7 +499,7 @@ internal static class ErrorRepair
             Ui.TitleBar("REPARAR PERFIL", Ui.MAmber);
             Ui.StepsPanel("O QUE ISTO FAZ", new[]
             {
-                "NAO remove o otimizador (mantem COMPLETO/CRIADOR)",
+                "NAO remove o otimizador (mantem COMPLETO/CRIADOR/DARK)",
                 "Reclampa INI (Uncapped, shaders, particle, boot-safe)",
                 "Regrava menu VideoOptions nas contas Epic/Steam",
                 "Limpa cache RLSettingsData (Epic)",
@@ -511,7 +511,7 @@ internal static class ErrorRepair
             return 1;
 
         string? mode = detectMode();
-        if (mode is not ("COMPLETO" or "CRIADOR"))
+        if (!ModeDetect.IsActive(mode))
         {
             if (interactive)
             {

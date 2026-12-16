@@ -33,6 +33,7 @@
     <Compile Include="..\IniAudit.cs" Link="IniAudit.cs" />
     <Compile Include="..\IniHygiene.cs" Link="IniHygiene.cs" />
     <Compile Include="..\CompletoForce.cs" Link="CompletoForce.cs" />
+    <Compile Include="..\DarkForce.cs" Link="DarkForce.cs" />
     <Compile Include="..\CriadorForce.cs" Link="CriadorForce.cs" />
     <Compile Include="..\Templates.cs" Link="Templates.cs" />
   </ItemGroup>

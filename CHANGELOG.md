@@ -3,6 +3,10 @@
 Todas as versões do **GUTTYTECH — Rocket League Optimizer**.
 Formato baseado em *Keep a Changelog*; datas em UTC.
 
+## [v25.0.35] — 2026-12-16
+### Adicionado
+- Terceiro modo, DARK TEXTURE. O corte de FPS do COMPLETO, com o mapa escuro: luz, HDR e material de qualidade desligados, lightmap em 128, mundo e campo em 512. O carro fica em 1024. A tinta fica mais morta. Resolução e teto de FPS do jogador continuam.
+
 ## [v25.0.34] — 2026-11-30
 ### Corrigido
 - No CRIADOR o contador ficava em 200 e a sensação em 10. O jogo desligava o FPS solto sem gravar um limite, e o frame saía em rajada. O app religa o solto depois que a partida já entrou.

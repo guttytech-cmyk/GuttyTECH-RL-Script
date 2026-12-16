@@ -343,9 +343,18 @@ internal static class VideoSettingsSync
     }
 
     private static List<string> DescribeModeDrift(string iniText, string mode) =>
-        mode.Equals("COMPLETO", StringComparison.OrdinalIgnoreCase)
-            ? CompletoForce.DescribeDrift(iniText)
-            : CriadorForce.DescribeDrift(iniText);
+        mode.Equals("DARK", StringComparison.OrdinalIgnoreCase)
+            ? DarkForce.DescribeDrift(iniText)
+            : mode.Equals("COMPLETO", StringComparison.OrdinalIgnoreCase)
+                ? CompletoForce.DescribeDrift(iniText)
+                : CriadorForce.DescribeDrift(iniText);
+
+    private static string ApplyModeForce(string text, string mode) =>
+        mode.Equals("DARK", StringComparison.OrdinalIgnoreCase)
+            ? DarkForce.Apply(text)
+            : mode.Equals("COMPLETO", StringComparison.OrdinalIgnoreCase)
+                ? CompletoForce.Apply(text)
+                : CriadorForce.Apply(text);
 
     private static int SampleSessionDrift(string iniPath, string mode)
     {
@@ -497,9 +506,7 @@ internal static class VideoSettingsSync
             }
             else
             {
-                forced = mode.Equals("COMPLETO", StringComparison.OrdinalIgnoreCase)
-                    ? CompletoForce.Apply(text)
-                    : CriadorForce.Apply(text);
+                forced = ApplyModeForce(text, mode);
                 forced = IniHygiene.DeduplicateSectionKeys(forced);
             }
 
@@ -529,9 +536,7 @@ internal static class VideoSettingsSync
                 AppMeta.Log("INI reclamp verify FALHOU: "
                             + string.Join("; ", afterDrift.Take(4)));
                 // Uma segunda aplicacao cobre corrida rara de escrita.
-                string retry = mode.Equals("COMPLETO", StringComparison.OrdinalIgnoreCase)
-                    ? CompletoForce.Apply(verify)
-                    : CriadorForce.Apply(verify);
+                string retry = ApplyModeForce(verify, mode);
                 retry = EnsureModeLine(retry, mode);
                 if (userCap)
                     retry = FpsChoice.Stamp(retry, cap);

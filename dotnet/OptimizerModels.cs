@@ -4,6 +4,7 @@ internal enum OptimizerAction
 {
     Completo,
     Criador,
+    Dark,
     Remover,
     CopiarComando,
     CorrigirPermissoes,

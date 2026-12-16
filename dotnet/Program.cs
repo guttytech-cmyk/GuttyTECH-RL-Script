@@ -117,6 +117,7 @@ internal static class Program
             {
                 "1" => "COMPLETO",
                 "2" => "CRIADOR",
+                "8" => "DARK",
                 "3" => "REMOVER",
                 "RECUPERAR" => "CORRIGIR-BOOT",
                 "RECUPERAR-SAVE" => "CORRIGIR-BOOT",
@@ -138,7 +139,7 @@ internal static class Program
             if (mode == "WATCH")
             {
                 string watchMode = args.Length > 1 ? args[1].Trim().ToUpperInvariant() : (DetectAppliedMode() ?? "COMPLETO");
-                if (watchMode is not ("COMPLETO" or "CRIADOR")) watchMode = "COMPLETO";
+                if (!ModeDetect.IsActive(watchMode)) watchMode = "COMPLETO";
                 return VideoSettingsSync.RunWatch(_cfg!, watchMode);
             }
             bool keepOpen = args.Length > 1 && args[1].Equals("/keepopen", StringComparison.OrdinalIgnoreCase);
@@ -151,7 +152,7 @@ internal static class Program
 
         // O RL no boot reescreve INI+save — heal completo (INI force + video).
         string? activeMode = DetectAppliedMode();
-        if (_cfg is not null && activeMode is "COMPLETO" or "CRIADOR")
+        if (_cfg is not null && ModeDetect.IsActive(activeMode))
         {
             if (VideoSettingsSync.HealIfNeeded(_cfg, activeMode))
                 AppMeta.Log($"Auto-heal INI+video ({activeMode}) OK.");
@@ -164,6 +165,7 @@ internal static class Program
             {
                 case "1": Dispatch("COMPLETO", true); Ui.EnterButton(); break;
                 case "2": Dispatch("CRIADOR", true); Ui.EnterButton(); break;
+                case "8": Dispatch("DARK", true); Ui.EnterButton(); break;
                 case "3": Dispatch("REMOVER", true); Ui.EnterButton(); break;
                 case "4": LaunchOptions(); break;
                 case "5": CorrigirErrosMenu(); Ui.EnterButton(); break;
@@ -482,7 +484,7 @@ internal static class Program
         if (mode is "DIAGNOSTICO" or "DIAG") return CorrigirDiagnostico(interactive);
         if (mode is "RESTAURAR-PRESETS" or "RESTAURAR-SAVES") return RestoreLatestSaves(interactive);
         if (mode is "CORRIGIR-SAVE" or "LOAD-FAILURE" or "HEAL-SAVE") return CorrigirSaveLoadFailure(interactive);
-        if (mode is "COMPLETO" or "CRIADOR") return Apply(mode, interactive);
+        if (ModeDetect.IsActive(mode)) return Apply(mode, interactive);
         if (mode is "CORRIGIR" or "HEAL") return CorrigirPermissoes(interactive);
         Ui.SectionTitle("ARGUMENTO INVALIDO", Ui.Amber);
         Ui.PanelTop("SINTAXE");
@@ -509,7 +511,7 @@ internal static class Program
             // arrancava. O RL regravava o SystemSettings principal (LOD 128, shaders
             // e decals ON) e o COMPLETO ficava extremo apenas nas secoes derivadas.
             string? activeMode = DetectAppliedMode();
-            if (activeMode is "COMPLETO" or "CRIADOR")
+            if (ModeDetect.IsActive(activeMode))
             {
                 bool gameUpdated = RlBuildStamp.TryDetectUpdate(out string buildChange);
                 if (gameUpdated)
@@ -579,11 +581,11 @@ internal static class Program
         }
 
         RefreshWritableCache();
-        bool watcher = detected is "COMPLETO" or "CRIADOR"
+        bool watcher = ModeDetect.IsActive(detected)
                        && VideoSettingsSync.IsHealthyWatcherRunning(detected);
         // UI "proteção": modo Gutty ativo (watcher anti-rewrite). Read-only fica
         // off de proposito p/ o menu de video — nao e falha de deteccao.
-        bool protectionOn = detected is "COMPLETO" or "CRIADOR";
+        bool protectionOn = ModeDetect.IsActive(detected);
         return new OptimizerStatus(
             mode,
             label,
@@ -614,7 +616,7 @@ internal static class Program
         Ui.PanelBlank();
         string chips =
             Ui.Chip(string.IsNullOrEmpty(applied) ? "ORIGINAL" : applied,
-                string.IsNullOrEmpty(applied) ? Ui.BorderHi : (applied == "COMPLETO" ? Ui.Red : Ui.Cyan))
+                string.IsNullOrEmpty(applied) ? Ui.BorderHi : (applied == "COMPLETO" ? Ui.Red : applied == "DARK" ? Ui.Amber : Ui.Cyan))
             + "  "
             + Ui.Chip(writable ? "PASTA OK" : "PASTA BLOQUEADA", writable ? Ui.GreenBg : Ui.Red)
             + "  "
@@ -635,6 +637,7 @@ internal static class Program
         Ui.PanelBlank();
         Ui.MenuCard("1", "COMPLETO", "FPS máximo · visual competitivo · High Performance", Ui.Red, "FPS");
         Ui.MenuCard("2", "CRIADOR DE CONTEÚDO", "Performance forte · visual preservado", Ui.Cyan, "STREAM");
+        Ui.MenuCard("8", "DARK TEXTURE", "Mapa escuro · carro legível · FPS no talo", Ui.Amber, "DARK");
         Ui.MenuCard("3", "REMOVER", "Para watcher + INI stock + limpa cache (preserva presets)", Ui.Amber);
         Ui.MenuCard("4", "COMANDO DE INICIALIZAÇÃO", "Copia o comando compatível com Steam e Epic", Ui.Cyan);
         Ui.MenuCard("5", "CORRIGIR ERROS", "Perfil, boot, permissões e diagnóstico", Ui.Amber);
@@ -748,12 +751,14 @@ internal static class Program
             if (!TryRestoreIni()) return FailOrElevate(mode, interactive);
         }
 
-        string template = mode == "COMPLETO" ? Templates.Completo : Templates.Criador;
+        string template = mode == "CRIADOR" ? Templates.Criador : Templates.Completo;
         string content = ApplyDisplay(template, disp);
-        if (mode == "COMPLETO")
-            content = CompletoForce.Apply(content);
-        else
-            content = CriadorForce.Apply(content);
+        content = mode switch
+        {
+            "CRIADOR" => CriadorForce.Apply(content),
+            "DARK" => DarkForce.Apply(content),
+            _ => CompletoForce.Apply(content),
+        };
         content = EnsureModeMarker(content, mode);
         // Nao herdar CriadorUserKeys do INI stock pos-REMOVER — o template manda.
 
@@ -782,7 +787,7 @@ internal static class Program
                 return 1;
             }
             ErrorRepair.ForceBootSafeIni(_cfg!);
-            if (mode is "CRIADOR" or "COMPLETO")
+            if (ModeDetect.IsActive(mode))
                 Ui.StepAnimated("Mantendo video ajustavel no jogo", UnlockCfg);
             Ui.FlushInput();
         }
@@ -808,7 +813,7 @@ internal static class Program
             if (!VideoSettingsSync.SyncVideoSave(_cfg!, mode, interactive, guiBar)) return 1;
             ReportGui(90, "prog.presets", "prog.presetsDetail");
             ErrorRepair.ForceBootSafeIni(_cfg!);
-            if (mode is "CRIADOR" or "COMPLETO") UnlockCfg();
+            if (ModeDetect.IsActive(mode)) UnlockCfg();
             ReportGui(96, "prog.finish", "prog.finishDetail");
         }
 
@@ -817,7 +822,7 @@ internal static class Program
                 ? $"Reaplicado {mode} (limpo + sync contas)."
                 : $"Trocou {previous} → {mode} (limpo + sync contas).";
         ModeDetect.Persist(mode);
-        if (mode is "COMPLETO" or "CRIADOR")
+        if (ModeDetect.IsActive(mode))
             RlBuildStamp.RememberInstalled();
         Log(msg);
         RefreshWritableCache();
@@ -1435,6 +1440,8 @@ internal static class Program
         string? mode = DetectAppliedMode();
         if (mode == "COMPLETO")
         { label = "FPS máximo ativo"; cat = 2; }
+        else if (mode == "DARK")
+        { label = "Dark Texture ativo"; cat = 2; }
         else if (mode == "CRIADOR")
         { label = "Visual + perf ativo"; cat = 2; }
         else

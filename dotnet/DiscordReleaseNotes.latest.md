@@ -1,9 +1,9 @@
-GUTTYTECH RL Optimizer v25.0.34
+GUTTYTECH RL Optimizer v25.0.35
 
-O contador marcava 200 e a sensação ficava em 10. O jogo desligava o FPS solto sem um limite, e o frame saía em rajada.
+Terceiro modo: DARK TEXTURE.
 
-- O app religa o FPS solto depois que a partida já entrou.
-- Um teto escolhido no menu (144, 240, 360) continua valendo.
-- Feche o Rocket League, abra este exe e clique de novo no modo que você usa.
+O mesmo corte de FPS do COMPLETO, com o campo escuro. Luz, HDR e material de qualidade ficam desligados. O lightmap vai para 128. O mundo e o campo ficam em 512, sem virar mosaico. O carro continua legível. A tinta fica mais morta, de propósito.
+
+Feche o Rocket League, abra este exe e clique em ATIVAR DARK TEXTURE.
 
 Roda como administrador. Só trocar o arquivo.

@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace GuttyRL;
 
 /// <summary>
@@ -18,7 +20,7 @@ internal static class ModeDetect
         }
 
         string? fromTag = ReadTag();
-        if (fromTag is "COMPLETO" or "CRIADOR")
+        if (IsActive(fromTag))
             return fromTag;
 
         return null;
@@ -26,7 +28,7 @@ internal static class ModeDetect
 
     public static void Persist(string mode)
     {
-        if (mode is not ("COMPLETO" or "CRIADOR"))
+        if (!IsActive(mode))
             return;
         try
         {
@@ -54,7 +56,7 @@ internal static class ModeDetect
         {
             if (!File.Exists(TagPath)) return null;
             string t = File.ReadAllText(TagPath).Trim().ToUpperInvariant();
-            return t is "COMPLETO" or "CRIADOR" ? t : null;
+            return IsActive(t) ? t : null;
         }
         catch { return null; }
     }
@@ -68,6 +70,10 @@ internal static class ModeDetect
         try { text = File.ReadAllText(iniPath); }
         catch { return null; }
 
+        if (text.Contains("GuttyTechMode=DARK", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("GUTTYTECH-RL-OPTIMIZER=DARK", StringComparison.Ordinal))
+            return "DARK";
+
         if (text.Contains("GuttyTechMode=COMPLETO", StringComparison.OrdinalIgnoreCase)
             || text.Contains("GUTTYTECH-RL-OPTIMIZER=COMPLETO", StringComparison.Ordinal))
             return "COMPLETO";
@@ -77,12 +83,29 @@ internal static class ModeDetect
             return "CRIADOR";
 
         var main = ReadMainSystemSettings(text);
+        if (LooksLikeDark(main))
+            return "DARK";
         if (LooksLikeCompleto(main, text))
             return "COMPLETO";
         if (LooksLikeCriador(main, text))
             return "CRIADOR";
 
         return null;
+    }
+
+    public static bool IsActive([NotNullWhen(true)] string? mode) =>
+        mode is "COMPLETO" or "CRIADOR" or "DARK";
+
+    /// <summary>Luz apagada e lightmap em 128. Não é o potato 2×2 do COMPLETO.</summary>
+    private static bool LooksLikeDark(Dictionary<string, string> main)
+    {
+        if (!Eq(main, "FloatingPointRenderTargets", "False")) return false;
+        if (!Eq(main, "bAllowHighQualityMaterials", "False")) return false;
+        if (!Eq(main, "SHSecondaryLighting", "False")) return false;
+        if (!Eq(main, "DynamicShadows", "False")) return false;
+        return main.TryGetValue("TEXTUREGROUP_Lightmap", out string? light)
+               && light.Contains("MaxLODSize=128,", StringComparison.OrdinalIgnoreCase)
+               && light.Contains("LODBias=2", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>Assinatura COMPLETO que sobrevive ao soft-rewrite do RL (TG pode afrouxar).</summary>

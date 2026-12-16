@@ -74,6 +74,7 @@ internal sealed class OptimizerViewModel : INotifyPropertyChanged, IDisposable
 
         CompletoCommand = CreateOperationCommand(OptimizerAction.Completo);
         CriadorCommand = CreateOperationCommand(OptimizerAction.Criador);
+        DarkCommand = CreateOperationCommand(OptimizerAction.Dark);
         RemoverCommand = CreateOperationCommand(OptimizerAction.Remover);
         CopiarComandoCommand = CreateOperationCommand(OptimizerAction.CopiarComando);
         CorrigirPermissoesCommand = CreateOperationCommand(OptimizerAction.CorrigirPermissoes);
@@ -111,6 +112,7 @@ internal sealed class OptimizerViewModel : INotifyPropertyChanged, IDisposable
     public ICommand ConfirmOperationCommand { get; }
     public ICommand CompletoCommand { get; }
     public ICommand CriadorCommand { get; }
+    public ICommand DarkCommand { get; }
     public ICommand RemoverCommand { get; }
     public ICommand CopiarComandoCommand { get; }
     public ICommand CorrigirPermissoesCommand { get; }
@@ -693,6 +695,7 @@ internal sealed class OptimizerViewModel : INotifyPropertyChanged, IDisposable
     {
         "COMPLETO" => UiCopy.Get("mode.completo"),
         "CRIADOR" => UiCopy.Get("mode.criador"),
+        "DARK" => UiCopy.Get("mode.dark"),
         "ORIGINAL" => UiCopy.Get("mode.original"),
         _ => mode,
     };
@@ -701,6 +704,7 @@ internal sealed class OptimizerViewModel : INotifyPropertyChanged, IDisposable
     {
         "FPS máximo ativo" => UiCopy.Get("state.fps"),
         "Visual + perf ativo" => UiCopy.Get("state.creator"),
+        "Dark Texture ativo" => UiCopy.Get("state.dark"),
         "Original (não otimizado)" => UiCopy.Get("state.original"),
         "Otimizado (versão antiga)" => UiCopy.Get("state.legacy"),
         "Perfil do Rocket League ainda não localizado" => UiCopy.Get("state.missing"),
@@ -787,6 +791,7 @@ internal sealed class OptimizerViewModel : INotifyPropertyChanged, IDisposable
         {
             OptimizerAction.Completo => "op.completo",
             OptimizerAction.Criador => "op.criador",
+            OptimizerAction.Dark => "op.dark",
             OptimizerAction.Remover => "op.remove",
             OptimizerAction.CopiarComando => "op.copy",
             OptimizerAction.CorrigirPermissoes => "op.perm",

@@ -184,7 +184,7 @@ internal static class SaveRecovery
         if (reapplyMode)
         {
             string? mode = ModeDetect.Detect(iniPath);
-            if (mode is "COMPLETO" or "CRIADOR" && File.Exists(iniPath))
+            if (ModeDetect.IsActive(mode) && File.Exists(iniPath))
             {
                 bool iniOk = VideoSettingsSync.ReclampIni(iniPath, mode);
                 parts.Add(iniOk ? "INI " + mode : "INI parcial");
